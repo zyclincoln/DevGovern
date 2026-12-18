@@ -3,13 +3,13 @@
   "project": "DevGovern",
   "intent": {
     "id": "INT-001",
-    "summary": "Build Stage 0 Bootstrap Seed of DevGovern: a zero-harness-coupling, zero-heavy-infra local development governance kernel with tasteful PM pre-flight (brief), deterministic verification (verify), isolated blind negative-space audit (review), and deterministic gate (can integrate).",
+    "summary": "Stage 1: Build zero-dependency stdio MCP Server (devgovern mcp) and devgovern init adapter. PM Decisions locked: D1=B (govern_check runs verify + review + can integrate in one call, with optional run_verify/run_review flags defaulting true), D2=B-light (opt-in pre-commit hook blocks only when DEVGOVERN_STRICT=1 or --strict, otherwise advisory; always bypassable with --no-verify, and warns if staged index differs from worktree), D3=B (full CLI write parity via MCP for zero-friction automation).",
     "non_goals": [
-      "No database server or Web Dashboard in v1",
-      "No coupling to Claude Code hooks, Antigravity plugins, or proprietary session formats",
-      "No blocking of exploratory scripts, profiling, or PoCs outside formal integration gate"
+      "No MCP SDK dependency, HTTP transport, or multi-repo daemon",
+      "No destructive overwrite of existing .govern.json, CLAUDE.md, Antigravity rules, or Git hooks",
+      "No automatic running of project tests during devgovern init"
     ],
-    "updated_at": "2026-12-18T00:00:00Z"
+    "updated_at": "2026-12-18T17:05:53Z"
   },
   "invariants": [
     {
@@ -60,7 +60,9 @@
       "id": "ASM-002",
       "statement": "Stage 0 core can run on Python 3.10+ standard library alone so it works cleanly on any machine without mandatory third-party installs.",
       "status": "active",
-      "depends_on": ["ASM-001"],
+      "depends_on": [
+        "ASM-001"
+      ],
       "created_at": "2026-12-18T00:00:00Z"
     }
   ],

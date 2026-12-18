@@ -1,4 +1,4 @@
-"""Command-line interface for DevGovern Stage 0."""
+"""Command-line interface for DevGovern."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from typing import Any
 
 from devgovern.config import find_repo_root
 from devgovern.gate import evaluate_can_integrate
+from devgovern.init_cmd import init_project
 from devgovern.ledger import (
     add_assumption,
     add_invariant,
@@ -18,6 +19,7 @@ from devgovern.ledger import (
     refute_assumption,
     set_intent,
 )
+from devgovern.mcp_server import serve_stdio
 from devgovern.providers import ProviderError
 from devgovern.review import ingest_external_review, run_brief, run_review
 from devgovern.verify import run_verify
@@ -184,6 +186,30 @@ def _cmd_can(args: argparse.Namespace, root: Path) -> int:
     return 0 if verdict["allowed"] else 1
 
 
+def _cmd_mcp(args: argparse.Namespace, root: Path) -> int:
+    return serve_stdio(root)
+
+
+def _cmd_init(args: argparse.Namespace, root: Path) -> int:
+    install_hook = bool(args.hook or args.strict_hook)
+    result = init_project(
+        root,
+        install_hook=install_hook,
+        strict_hook=bool(args.strict_hook),
+    )
+    if args.json:
+        _emit(result, True)
+    else:
+        print(f"[init] project={result['project']}  root={result['root']}")
+        for path_key, status in result["actions"].items():
+            print(f"  - {path_key}: {status}")
+        for note in result["notes"]:
+            print(f"  * NOTE: {note}")
+        for warn in result["warnings"]:
+            print(f"  ! WARNING: {warn}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="devgovern",
@@ -256,6 +282,22 @@ def build_parser() -> argparse.ArgumentParser:
     csub = p_can.add_subparsers(dest="can_action", required=True)
     csub.add_parser("integrate", help="Check whether current snapshot can be integrated")
 
+    # mcp
+    sub.add_parser("mcp", help="Run zero-dependency stdio MCP JSON-RPC 2.0 server")
+
+    # init
+    p_init = sub.add_parser("init", help="Idempotently initialize DevGovern in a repository")
+    p_init.add_argument(
+        "--hook",
+        action="store_true",
+        help="Install advisory .git/hooks/pre-commit hook",
+    )
+    p_init.add_argument(
+        "--strict-hook",
+        action="store_true",
+        help="Install strict .git/hooks/pre-commit hook (blocks on DENY unless --no-verify)",
+    )
+
     return parser
 
 
@@ -274,6 +316,10 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_brief(args, root)
     if args.command == "can" and args.can_action == "integrate":
         return _cmd_can(args, root)
+    if args.command == "mcp":
+        return _cmd_mcp(args, root)
+    if args.command == "init":
+        return _cmd_init(args, root)
     return 2
 
 
