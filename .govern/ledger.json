@@ -66,5 +66,25 @@
       "created_at": "2026-12-18T00:00:00Z"
     }
   ],
-  "observations": []
+  "observations": [
+    {
+      "id": "OBS-001",
+      "statement": "Canary Mutation Test PASSED (commit 49ce37c, provider local_gateway/gpt-6.3-astra): 3/3 planted AI side-effects caught with exact severity & category (default_mutation=high, swallowed_error=blocker, unrequested_io=high) and 0/1 false positives on benign control.",
+      "related_ids": [
+        "INV-003",
+        "INV-004"
+      ],
+      "created_at": "2026-12-18T17:34:03Z"
+    },
+    {
+      "id": "OBS-002",
+      "statement": "Stage 2 External Dogfood & Dual-Harness Handoff PASSED: initialized external Python repo with zero code changes, drove Harness A (Claude Code) via MCP stdio (intent/invariant/assumption/refute cascade), handed off to fresh Harness B (Antigravity) reading shared .govern/ledger.json, ran verify + packet-only + govern_ingest_review + govern_check -> ALLOW.",
+      "related_ids": [
+        "INV-001",
+        "INV-002",
+        "ASM-001"
+      ],
+      "created_at": "2026-12-18T17:37:05Z"
+    }
+  ]
 }
