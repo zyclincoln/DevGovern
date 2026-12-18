@@ -1,0 +1,38 @@
+{
+  "project": "DevGovern",
+  "verify": {
+    "commands": [
+      {
+        "name": "unit_tests",
+        "cmd": "python -m unittest discover -s tests -p \"test_*.py\" -v",
+        "timeout_sec": 120
+      }
+    ]
+  },
+  "review": {
+    "provider": "auto",
+    "providers": [
+      {
+        "name": "local_gateway",
+        "type": "http_openai",
+        "base_url": "http://127.0.0.1:15721/v1",
+        "model": "gpt-6.3-astra",
+        "api_key_env": "DEVGOVERN_API_KEY",
+        "fallback_api_key": "local",
+        "timeout_sec": 120
+      },
+      {
+        "name": "claude_cli",
+        "type": "cli",
+        "command": "claude -p --no-session-persistence --tools \"\" --output-format text",
+        "timeout_sec": 120
+      }
+    ]
+  },
+  "policy": {
+    "require_verify": true,
+    "require_review": true,
+    "block_on_unexpected_severity": ["blocker", "high"],
+    "block_on_could_not_verify": false
+  }
+}
