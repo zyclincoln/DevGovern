@@ -32,6 +32,7 @@ PROTOCOL_BLOCK = f"""{MARKER_START}
 
 - **Before coding non-trivial requests**: Call `govern_brief` first, present at most 3 high-leverage decisions with recommended defaults to the user, then call `govern_lock_intent` to record the agreed intent and non-goals.
 - **Before claiming completion**: Call `govern_check` (runs deterministic `verify` + isolated blind `review` + `can integrate`). If verdict is `DENY`, fix all blocking findings and re-run `govern_check` before reporting done.
+- **Host-delegated fallback (no local gateway or CLI)**: If `govern_brief` or `govern_check` reports no available stateless LLM provider, run `devgovern review --packet-only` (or `govern_brief` with `packet_only: true`), pass ONLY that packet to a fresh read-only subagent with zero chat history, and feed the returned JSON into `govern_ingest_review` before re-running `govern_check` (`run_verify: false, run_review: false`).
 - **When corrected by the user** ("always/never..."): Call `govern_remember` to persist the invariant/assumption/observation.
 - **When an assumption is disproved**: Call `govern_refute` to refute it and cascade invalidation to dependents.
 - **Skip governance for trivial edits or exploratory PoC scripts** (INV-005: never block exploration).
